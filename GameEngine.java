@@ -1,5 +1,15 @@
 package edu.txst.project;
 
+/**
+ * Handles the engine of the game, including movement,
+ * win conditions, cells, and obtaining coins
+ *
+ * @version 1.0
+ * @author Roland Price
+ * @author Johnny Reed
+ * @author James Webb
+ * @author albertocahdez
+ */
 public class GameEngine {
 	private Board board;
 	private int playerRow;

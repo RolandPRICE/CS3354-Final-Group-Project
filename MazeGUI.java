@@ -13,6 +13,8 @@ import java.io.File;
  *
  * @version 1.0
  * @author Roland Price
+ * @author Johnny Reed
+ * @author James Webb
  * @author albertocahdez
  */
 public class MazeGUI extends JFrame {
@@ -157,6 +159,12 @@ public class MazeGUI extends JFrame {
 	/**
    * Inner class the for the information panel. Contains methods
    * for updating and getting the coin and step counters.
+   *
+   * @version 1.0
+   * @author Roland Price
+   * @author Johnny Reed
+   * @author James Webb
+   * @author albertocahdez
 	 */
 	private class InfoPanel extends JPanel {
 		private JLabel infoSteps;
@@ -196,6 +204,11 @@ public class MazeGUI extends JFrame {
 
   /**
    * Inner class for custom rendering.
+   *
+   * @author Roland Price
+   * @author Johnny Reed
+   * @author James Webb
+   * @author albertocahdez
    */
 	private class GamePanel extends JPanel {
 		private Board board;
