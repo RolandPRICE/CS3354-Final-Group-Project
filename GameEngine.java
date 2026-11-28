@@ -7,6 +7,9 @@ public class GameEngine {
 	private int exitRow;
 	private int exitCol;
 
+  private int numCoinsStart;
+  private int numCoinsRemaining;
+
 	// Cell Type Constants
 	private static final int FLOOR = 0;
 	private static final int WALL = 1;
@@ -14,17 +17,59 @@ public class GameEngine {
 	private static final int EXIT = 5;
 	private static final int PLAYER = 6;
 
+  /**
+   * Constructor for the game engine. Sets
+   * the private board to the board paramater,
+   * then calls findPlayer(), findExit(), and
+   * findCoins().
+   *
+   * @param board Board for the game
+   */
 	public GameEngine(Board board) {
 		this.board = board;
 		findPlayer();
 		findExit();
+    findCoins();
 	}
 
+  /**
+   * Checks if the player wins. The player wins if
+   * the players row and column coordinates match the
+   * exit row and column coordinates.
+   *
+   * @return Whether the player has won or not
+   */
 	public boolean playerWins() {
-		return false;
+    if(playerRow == exitRow && playerCol == exitCol){
+      return true;
+    }
+    else{
+      return false;
+    }
 	}
 
-	private void findPlayer() {
+  /**
+   * Check if the player got a coin. If the player got a coin,
+   * then numCoinsRemaining will be less than numCoinsStart. If the
+   * player got a coin, then numCoinsStart will be decremented (so
+   * the function doesn't activate constantly, as it is called everytime
+   * the player moves) and the function will return true. Else, the function
+   * returns false.
+   *
+   * @return If numCoinsRemaining &lt; numCoinsStart (the player got a coin)
+   */
+  public boolean playerGotCoin(){
+    if(numCoinsRemaining < numCoinsStart){
+      numCoinsStart--;
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Gets the current coordinates of the player
+   */
+  private void findPlayer() {
 		for (int r = 0; r < 5; r++) {
 			for (int c = 0; c < 10; c++) {
 				if (board.getCell(r, c) == PLAYER) {
@@ -34,10 +79,14 @@ public class GameEngine {
 				}
 			}
 		}
+
 	}
 
+  /**
+   * Gets the current coordinates of the exit
+   */
 	private void findExit() {
-		for (int r = 0; r < 5; r++) {
+		for (int r = 0; r < 6; r++) {
 			for (int c = 0; c < 10; c++) {
 				if (board.getCell(r, c) == EXIT) {
 					exitRow = r;
@@ -48,8 +97,25 @@ public class GameEngine {
 		}
 	}
 
+  /**
+   * Gets the amount of coins in the level, setting
+   * the amounts to numCoinsStart and numCoinsRemaining
+   */
+  private void findCoins(){
+    for (int r = 0; r < 6; r++) {
+      for (int c = 0; c < 10; c++) {
+        if (board.getCell(r, c) == COIN) {
+          numCoinsStart++;
+          numCoinsRemaining++;
+        }
+      }
+    }
+  }
+
 	/**
-	 * Attempts to move the player.
+	 * Attempts to move the player. Also checks to see
+   * if the player got a coin. If so, numCoinsRemaining will
+   * be decremented
 	 * 
 	 * @param dRow Change in row (-1, 0, 1)
 	 * @param dCol Change in column (-1, 0, 1)
@@ -64,6 +130,11 @@ public class GameEngine {
 			return; // Movement blocked
 		}
 
+    // Check for coin
+    if(targetCell == COIN){
+      numCoinsRemaining--;
+    }
+
 		// Move the Player
 		// Current position becomes Floor (or Goal if player was standing on one)
 		// Note: For simplicity, this engine assumes player replaces the cell.
@@ -73,6 +144,5 @@ public class GameEngine {
 		playerRow = targetRow;
 		playerCol = targetCol;
 		board.setCell(playerRow, playerCol, PLAYER);
-
 	}
 }

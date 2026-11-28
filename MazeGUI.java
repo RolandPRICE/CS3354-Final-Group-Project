@@ -6,6 +6,15 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.io.File;
 
+/**
+ * GUI for the Maze. Helps to display the maze itself and
+ * all of its components, as well as other parts of the GUI such as
+ * the step counter, open/reset buttons, etc.
+ *
+ * @version 1.0
+ * @author Roland Price
+ * @author albertocahdez
+ */
 public class MazeGUI extends JFrame {
 	private Board originalBoard;
 	private Board currentBoard;
@@ -13,9 +22,15 @@ public class MazeGUI extends JFrame {
 	private GamePanel gamePanel;
 	private InfoPanel infoPanel;
 	private JMenuItem resetItem;
-	private int stepCounter;
+	private int stepCounter = 0;
+  private int coinCounter = 0;
 
-	public MazeGUI() {
+  /**
+   * Constructor for the MazeGUI. Initializes the gamePanel
+   * and infoPanel parameters, then adds a keyListener object
+   * that is checked anytime the player moves
+   */
+  public MazeGUI() {
 		setTitle("16-Bit Maze");
 		setSize(640, 480); // Adjusted for 10x5 grid with scaling
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -43,12 +58,20 @@ public class MazeGUI extends JFrame {
 				}
 				gamePanel.repaint();
 
+        // Increases the step counter whenever the player moves
+        infoPanel.setInfoSteps(++stepCounter);
+
+        // Increases the coin counter if the player got a coin
+        if(engine.playerGotCoin()){
+          infoPanel.setInfoCoins(++coinCounter);
+        }
+
 				// Check for victory
 				if (engine.playerWins()) {
 					JOptionPane.showMessageDialog(MazeGUI.this,
 							"Congratulations! You found the exit.\nYour got "
-									+ infoPanel.getInfoSteps() * 1 + infoPanel.getInfoCoins()
-									+ "points",
+									+ (infoPanel.getInfoSteps() * -1 + infoPanel.getInfoCoins() * 5)
+									+ " points",
 							"Level Complete", JOptionPane.INFORMATION_MESSAGE);
 
 					// Optional: Disable engine to prevent movement after win
@@ -59,7 +82,11 @@ public class MazeGUI extends JFrame {
 		});
 	}
 
-	private void initMenu() {
+  /**
+   * Initializes the menu, adding the "Game", "Open", and
+   * "Reset" options in the top bar
+   */
+  private void initMenu() {
 		JMenuBar menuBar = new JMenuBar();
 		JMenu gameMenu = new JMenu("Game");
 
@@ -76,7 +103,13 @@ public class MazeGUI extends JFrame {
 		setJMenuBar(menuBar);
 	}
 
-	private void openFile() {
+  /**
+   * Opens up a file for a game level. if it is a valid file,
+   * then the originalBoard is updated, the currentBoard clones it,
+   * and the engine is updated to contain the currentBoard. The step
+   * and coin counters are also reset to 0.
+   */
+  private void openFile() {
 		JFileChooser fileChooser = new JFileChooser(System.getProperty("user.dir"));
 		int result = fileChooser.showOpenDialog(this);
 
@@ -92,19 +125,39 @@ public class MazeGUI extends JFrame {
 			resetItem.setEnabled(true);
 			gamePanel.setBoard(currentBoard);
 			gamePanel.repaint();
+
+      // Reset step and coin counters
+      stepCounter = 0;
+      infoPanel.setInfoSteps(stepCounter);
+      coinCounter = 0;
+      infoPanel.setInfoCoins(coinCounter);
 		}
 	}
 
-	private void resetGame() {
+  /**
+   * Resets the game, changing it back to how the board looked
+   * at the beginning of gameplay. Also resets the step and coin
+   * counters to 0.
+   */
+  private void resetGame() {
 		if (originalBoard != null) {
 			currentBoard = originalBoard.clone();
 			engine = new GameEngine(currentBoard);
 			gamePanel.setBoard(currentBoard);
 			gamePanel.repaint();
+
+      // Reset steps & coins in the step counter
+      stepCounter = 0;
+      infoPanel.setInfoSteps(stepCounter);
+      coinCounter = 0;
+      infoPanel.setInfoCoins(coinCounter);
 		}
 	}
 
-	// Inner class for information panel
+	/**
+   * Inner class the for the information panel. Contains methods
+   * for updating and getting the coin and step counters.
+	 */
 	private class InfoPanel extends JPanel {
 		private JLabel infoSteps;
 		private JLabel infoCoins;
@@ -141,7 +194,9 @@ public class MazeGUI extends JFrame {
 		}
 	}
 
-	// Inner class for custom rendering
+  /**
+   * Inner class for custom rendering.
+   */
 	private class GamePanel extends JPanel {
 		private Board board;
 		private final int TILE_SIZE = 64; // Scale up for visibility
