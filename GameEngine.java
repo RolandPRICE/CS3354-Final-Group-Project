@@ -21,6 +21,7 @@ public class GameEngine {
   private int numCoinsRemaining;
 
 	// Cell Type Constants
+  private static final int ICE = 3;
 	private static final int FLOOR = 0;
 	private static final int WALL = 1;
 	private static final int COIN = 2;
@@ -80,7 +81,7 @@ public class GameEngine {
    * Gets the current coordinates of the player
    */
   private void findPlayer() {
-		for (int r = 0; r < 5; r++) {
+		for (int r = 0; r < 6; r++) {
 			for (int c = 0; c < 10; c++) {
 				if (board.getCell(r, c) == PLAYER) {
 					playerRow = r;
@@ -123,9 +124,11 @@ public class GameEngine {
   }
 
 	/**
-	 * Attempts to move the player. Also checks to see
-   * if the player got a coin. If so, numCoinsRemaining will
-   * be decremented
+	 * Attempts to move the player one tile.
+   * If player steps onto ice tile, the player will
+   * slide in the direction they moved until the next tile
+   * is a non-ice tile. player collects coin if it
+   * lands on a coin tile
 	 * 
 	 * @param dRow Change in row (-1, 0, 1)
 	 * @param dCol Change in column (-1, 0, 1)
@@ -140,11 +143,6 @@ public class GameEngine {
 			return; // Movement blocked
 		}
 
-    // Check for coin
-    if(targetCell == COIN){
-      numCoinsRemaining--;
-    }
-
 		// Move the Player
 		// Current position becomes Floor (or Goal if player was standing on one)
 		// Note: For simplicity, this engine assumes player replaces the cell.
@@ -152,7 +150,26 @@ public class GameEngine {
 		board.setCell(playerRow, playerCol, FLOOR);
 
 		playerRow = targetRow;
-		playerCol = targetCol;
-		board.setCell(playerRow, playerCol, PLAYER);
-	}
+    playerCol = targetCol;
+// if step on ice, keep sliding in the same direction
+    while(board.getCell(playerRow, playerCol) == ICE) {
+      int nextRow = playerRow + dRow;
+      int nextCol = playerCol + dCol;
+      int nextCell = board.getCell(nextRow, nextCol);
+      if (nextCell == WALL || nextCell == -1) {
+        break; // blocked ahead. stop on this ice tile
+      }
+    playerRow = nextRow;
+    playerCol = nextCol;
+    if (nextCell != ICE) {
+      break; // reached stopping point
+    }
+  }
+
+    // Collect a coin if the resting tile is a coin
+    if (board.getCell(playerRow, playerCol) == COIN) {
+      numCoinsRemaining--;
+    }
+	  board.setCell(playerRow, playerCol, PLAYER);
+  }
 }
